@@ -1,0 +1,37 @@
+2.3
+1. map-style Dataset 通常要实现哪两个方法？DataLoader 的主要作用是什么？
+map-style Dataset可涵盖图片和文本，主要通过LEN和GETITEM来调用，DataLoader是负责从Dataset中调用一部分的数据同时把数据打包按要求整理好，最后交给模型进行训练的。
+2. 样本长度不一样（如变长句子），默认 DataLoader 拼 batch 会报错，怎么办？
+用工具COLLATE FN，自己写PADDING
+3. GPU 训练时数据读取太慢，GPU 老是空等，优先调哪个参数？
+pinned memory，让CPU传输到GPU的效率加快；
+2.4
+1. eval() 会自动关闭自动微分吗？验证时该怎么写？
+不会，EVAL是模块，和TRAIN相同，想要关闭自动微分，写NO GRAD。
+2. BatchNorm 的 running mean 应该放 Parameter 还是 Buffer？为什么？
+不会，没弄清楚区别；
+3. 想把多个层存成一个列表当成子模块，能用普通 Python list 吗？
+不可以，要写入模块，必须要nn.ModuleList，方便后续参数的更新；
+2.5
+1. 补全参数更新三步：optimizer.___() → loss.___() → optimizer.___()
+zero grad-清除之前的，省内存，维持batch size;backward;step
+2. backward() 之后，参数值变了吗？谁负责改？
+没变，还需要optimizer 来根据梯度和学习率来修改；
+3. 用 Adam 训练中断后想接着练，checkpoint 里只存 model.state_dict() 够吗？
+不够，optimizer也有状态；
+2.6
+1. 训练函数和验证函数各应调用什么模式？验证为什么要 inference_mode/no_grad？
+分别是train evaluate;验证不需要自动微分，只需要看输入后，最终的输出结果的LOSS是否符合对应的指标即可
+2. 为什么说"模型在哪里，数据就要在哪里"？
+两者一致，数据方便调用。
+3. TorchMetrics 的 metric 为什么要 reset()？
+避免之前的指标影响现在的训练结果。
+2.7
+1. 用 Adam 训练想中断续训，checkpoint 最该存哪些？（单选）
+A. 只存 model.state_dict() B. model + optimizer + epoch C. 只存 optimizer D.
+只存 loss
+B，尤其是OPTIMIZER里面的训练路径；
+2. 恢复训练时，为什么要"先重建模型和优化器，再 load"？
+什么都没有没法LOAD；load_state_dict要求相同结构；
+3. map_location 和 weights_only 分别解决什么问题？
+不会。
